@@ -90,6 +90,9 @@ public final class ServerConsumptionEvents {
                     result.name().toLowerCase(),
                     playerId
             );
+            // If the key is still held, begin the next legacy-length cycle
+            // from this tick rather than inserting an extra idle tick.
+            startSessionIfPossible(serverPlayer);
         }
     }
 
