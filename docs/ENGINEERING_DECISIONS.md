@@ -36,16 +36,18 @@ Verified legacy facts:
 
 Modern API boundaries:
 - `RegisterKeyMappingsEvent` is a mod-bus event fired on the logical client.
-- Held input must be sampled during client ticks; use the mapping's down-state rather than `consumeClick()`, which represents discrete presses.
+- Held input is sampled once per client tick using the mapping's down-state, not `consumeClick()`, which represents discrete presses.
+- `ClientTickEvent.Post` runs once per client tick after the client's work for that tick.
 - Client tick handling belongs on the game event bus and must remain in client-only code.
 - Common mod initialization must not eagerly reference client-only classes.
 
 Current implementation:
 - `ModKeyMappings` registers the configurable R mapping.
-- `EatInputState` provides a small held-tick counter and selected-slot reset.
-- The counter helper is not yet connected to the client tick event.
-- Its key-release reset is provisional and must be checked against the legacy bytecode.
-- The exact trigger threshold, packet timing, and repeat behavior remain unresolved. Do not send packets or trigger gameplay until those details are verified.
+- `EatInputState` provides a held-tick counter and selected-slot reset.
+- `EatInputHandler` samples the mapping during `ClientTickEvent.Post` and resets transient state when no local player is present or the local player instance changes.
+- The helper currently resets the counter when the key is released. This is provisional and must be checked against the legacy bytecode.
+- The tick handler does not send packets or trigger gameplay.
+- The exact trigger threshold, packet timing, repeat behavior, and key-release semantics remain unresolved. Do not send packets or trigger gameplay until those details are verified.
 
 ## 4. Network payload boundaries
 
@@ -112,6 +114,7 @@ The following version-specific references inform the modern API choices:
 
 - [NeoForge 1.21.1 key mappings](https://docs.neoforged.net/docs/1.21.1/misc/keymappings/)
 - [NeoForge 1.21.1 ClientTickEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/client/event/ClientTickEvent.html)
+- [NeoForge 1.21.1 event bus documentation](https://docs.neoforged.net/docs/1.21.1/concepts/events/)
 - [NeoForge 1.21.1 networking: registering payloads](https://docs.neoforged.net/docs/1.21.1/networking/payload/)
 - [NeoForge 1.21.1 API: RegisterPayloadHandlersEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/network/event/RegisterPayloadHandlersEvent.html)
 - [NeoForge 1.21.1 API: RegisterKeyMappingsEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/client/event/RegisterKeyMappingsEvent.html)
