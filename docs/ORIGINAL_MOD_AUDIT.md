@@ -101,6 +101,22 @@ The main-class constructor creates Zombie Ham with vanilla food parameters `heal
 
 These are two distinct source-level parameter sets. Do not collapse them into one profile or choose one as authoritative for all consumption paths until `EatKeyHandler` and `PacketHandler` establish how the custom-key consumption path uses the table versus the item's ordinary food behavior.
 
+### Full `ItemProperties.java` transcription received
+
+The complete decompiled `ItemProperties.java` static field list has now been supplied in the conversation. This closes the earlier source-availability gap for the property table. It contains a broad set of vanilla block/item entries plus the mod's custom entries. The source text itself remains the primary evidence; a modern profile table must not be populated by copying the legacy numeric IDs directly.
+
+Additional verified implementation details from this source:
+
+- `iList` is a static array with 409,600 slots, indexed by the legacy numeric ID.
+- Each ordinary constructor writes the newly created profile into `iList[id]`; assignment is wrapped in a broad `catch (Exception)` that silently ignores failures.
+- `getById(id)` returns the indexed profile when present; otherwise it constructs and returns a zero-valued profile with chance 0.0. That fallback constructor also attempts to write itself into slot 0.
+- `getPotDur()` returns `potionDur * 20`.
+- `setFlame()` only sets the boolean flag and returns the same profile instance.
+- The decompiled class exposes no non-empty assignments to the `name` field in the supplied static table; the default remains an empty string in these records.
+- At least one row uses a constructor argument arrangement that is not self-evident from the decompiled call site (the TNT entry). Preserve the literal argument expression and verify its resolved field type before assigning semantic meaning to that value.
+
+The table includes effect symbols such as `nh.t.H`, `nh.d.H`, `nh.l.H`, `nh.m.H`, `nh.f.H`, `nh.k.H`, `nh.e.H`, `nh.o.H`, `nh.g.H`, `nh.j.H`, `nh.c.H`, `nh.r.H`, `nh.i.H`, `nh.q.H`, `nh.u.H`, `nh.n.H`, and `nh.s.H`. Their identities are still unresolved. Do not map these aliases to modern effects based on intuition or forum lists.
+
 ## 5. Gameplay behavior: evidence and confidence
 
 ### Confirmed from bytecode
