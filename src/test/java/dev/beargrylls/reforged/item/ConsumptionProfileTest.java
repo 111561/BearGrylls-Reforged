@@ -42,20 +42,20 @@ class ConsumptionProfileTest {
 
     @Test
     void effectChanceUsesTheLegacyInclusiveComparison() {
-        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.5F, 0.5F));
-        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.499F, 0.5F));
-        assertFalse(ConsumptionProfile.EffectProfile.isChanceMet(0.501F, 0.5F));
+        assertTrue(LegacyChance.isMet(0.5F, 0.5F));
+        assertTrue(LegacyChance.isMet(0.499F, 0.5F));
+        assertFalse(LegacyChance.isMet(0.501F, 0.5F));
     }
 
     @Test
     void effectChanceOfOneAcceptsEveryPossibleRandomFloat() {
-        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.0F, 1.0F));
-        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(Math.nextDown(1.0F), 1.0F));
+        assertTrue(LegacyChance.isMet(0.0F, 1.0F));
+        assertTrue(LegacyChance.isMet(Math.nextDown(1.0F), 1.0F));
     }
 
     @Test
     void effectChanceOfZeroPreservesTheInclusiveZeroBoundary() {
-        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.0F, 0.0F));
-        assertFalse(ConsumptionProfile.EffectProfile.isChanceMet(Math.nextUp(0.0F), 0.0F));
+        assertTrue(LegacyChance.isMet(0.0F, 0.0F));
+        assertFalse(LegacyChance.isMet(Math.nextUp(0.0F), 0.0F));
     }
 }
