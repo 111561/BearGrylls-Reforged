@@ -67,9 +67,19 @@ Texture paths are preserved as source references for the reimplementation. Asset
 - The skull tile entity persists two strings named `killedBy` and `owner`.
 - A crafting callback is present and performs special handling when Zombie Leather is the crafting result.
 
+### Historical corroboration, not bytecode proof
+
+The original author's Minecraft Forum post describes holding the customizable R key to eat items/blocks. Its version history says that other players being able to see/hear eating was added in v2.1; the post identifies v2.5 as the 1.6.2 release. This supports preserving multiplayer-visible eating feedback as a feature requirement, but it does not reveal the exact packet fields, event timing, animation duration, or server validation rules.
+
+The same post contains a long effects list explicitly introduced as being “as of 1.0”. It is not a verified v2.5 property table and must not be copied into the modern profile map as if it were authoritative v2.5 data.
+
+Sources:
+- [Original author's BearGrylls 2.5 forum post and changelog](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1284864-man-vs-wild-bear-grylls-mod-2-5-now-for-1-6-2-eat)
+- [MC百科 BearGrylls version history](https://www.mcmod.cn/class/version/158.html?jump=7387)
+
 ### Historical description, not yet independently reconstructed
 
-The original Minecraft Forum post describes the mod as allowing players to eat every Minecraft item/block by holding R, with some items producing positive or negative effects. It also describes multiplayer-visible eating feedback and a zombie armor disguise mechanic. These are useful behavioral references, but exact conditions and values must come from the bytecode analysis and controlled tests, not from the forum summary alone.
+The original Minecraft Forum post describes the mod as allowing players to eat every Minecraft item/block, with some producing positive or negative effects. It also describes a zombie armor disguise mechanic. These are useful behavioral references, but exact conditions and values must come from bytecode analysis and controlled tests, not from the forum summary alone.
 
 ## 5. Migration plan
 
