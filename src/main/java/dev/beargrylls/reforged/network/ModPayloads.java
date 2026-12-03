@@ -1,6 +1,7 @@
 package dev.beargrylls.reforged.network;
 
 import dev.beargrylls.reforged.BearGryllsReforged;
+import dev.beargrylls.reforged.event.ServerConsumptionEvents;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -24,11 +25,7 @@ public final class ModPayloads {
                 EatInputPayload.TYPE,
                 EatInputPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
-                        BearGryllsReforged.LOGGER.debug(
-                                "Received Eat input state {} from {}",
-                                payload.keyDown(),
-                                context.player().getUUID()
-                        )
+                        ServerConsumptionEvents.handleInput(context.player(), payload.keyDown())
                 )
         );
     }
