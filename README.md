@@ -6,7 +6,7 @@ Bringing the original BearGrylls experience back to life with modern Minecraft t
 
 ## Project status
 
-The project is in the source-audit stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md).
+The project is in the source-audit stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md). The modern implementation boundaries and unresolved decisions are tracked in [docs/IMPLEMENTATION_ARCHITECTURE.md](docs/IMPLEMENTATION_ARCHITECTURE.md) and [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md).
 
 ## Principles
 
