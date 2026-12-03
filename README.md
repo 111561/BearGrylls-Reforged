@@ -24,4 +24,7 @@ The project is in the source-audit stage. The first-pass inventory of the origin
 
 ## Development status
 
-No playable build is available yet. The next milestone is extracting and validating the original consumption-property table and interaction rules before implementing the modern project skeleton.
+- Initial NeoForge 1.21.1 project files have been committed: Gradle build configuration, project properties, mod metadata, and a minimal mod entry point.
+- The project has **not** been compiled or launch-tested yet. The Gradle wrapper files are not included yet.
+- No playable build is available.
+- The original consumption-property table and interaction rules remain incomplete and must be extracted from the legacy JAR before gameplay implementation.
