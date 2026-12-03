@@ -29,9 +29,10 @@ public final class ConsumptionSessionController {
     }
 
     /**
-     * Advances the active cycle. When a cycle completes or becomes invalid,
-     * a new cycle begins immediately if the key remains held and the current
-     * server-observed stack is eligible.
+     * Advances the active cycle. A cancelled cycle may restart immediately
+     * from the newly validated stack. A completed cycle deliberately remains
+     * inactive until the next server tick, allowing the caller to apply the
+     * completed consumption before a subsequent session snapshots inventory.
      */
     public ConsumptionSessionState.TickResult tick(
             int selectedSlot,
@@ -53,10 +54,11 @@ public final class ConsumptionSessionController {
         ConsumptionSessionState.TickResult result =
                 session.tick(selectedSlot, stackIdentity, stackCount, eligible);
 
-        if (result == ConsumptionSessionState.TickResult.CANCELLED
-                || result == ConsumptionSessionState.TickResult.COMPLETED) {
+        if (result == ConsumptionSessionState.TickResult.CANCELLED) {
             session = null;
             startIfPossible(selectedSlot, stackIdentity, stackCount, eligible);
+        } else if (result == ConsumptionSessionState.TickResult.COMPLETED) {
+            session = null;
         }
         return result;
     }
