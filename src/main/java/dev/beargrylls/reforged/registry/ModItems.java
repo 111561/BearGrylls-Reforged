@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS =
@@ -25,7 +26,7 @@ public final class ModItems {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BearGryllsReforged.MOD_ID);
 
-    public static final var BEARGRYLLS_TAB = CREATIVE_TABS.register(
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BEARGRYLLS_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.beargrylls"))
