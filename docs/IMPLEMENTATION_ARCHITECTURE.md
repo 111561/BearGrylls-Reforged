@@ -102,7 +102,10 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - [x] Eat key mapping and client-side held-input sampling.
 - [ ] Verify original input trigger/release semantics.
 - [ ] Register network payloads after protocol semantics are recovered.
-- [x] Pure server-side consumption-session state machine and transition tests.\n- [ ] Wire session state to NeoForge server tick/input payload handlers.\n- [ ] Server-side profile execution and inventory consumption.
+- [x] Pure server-side consumption-session state machine and transition tests.
+- [x] Define and register the serverbound Eat input payload (transport only; handler currently records receipt for verification).
+- [ ] Connect input payloads to per-player session lifecycle and NeoForge server ticks.
+- [ ] Server-side profile execution and inventory consumption.
 - [ ] Multiplayer and dedicated-server tests.
 
 ### M3 — Original content
