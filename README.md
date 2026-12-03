@@ -1,2 +1,27 @@
 # BearGrylls-Reforged
+
 Bringing the original BearGrylls experience back to life with modern Minecraft technology. Rebuilt for Minecraft 1.21.1 NeoForge.
+
+**A faithful revival with modern foundations.**
+
+## Project status
+
+The project is in the source-audit stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md).
+
+## Principles
+
+- Preserve original gameplay and balance where the original behavior can be verified.
+- Reimplement using modern NeoForge architecture; do not carry forward obsolete Forge internals.
+- Separate verified legacy behavior from assumptions and new improvements.
+- Keep the original asset provenance and redistribution permissions clear.
+
+## Target
+
+- Minecraft: 1.21.1
+- Mod loader: NeoForge
+- Mod ID: `beargrylls`
+- Project name: BearGrylls Reforged
+
+## Development status
+
+No playable build is available yet. The next milestone is extracting and validating the original consumption-property table and interaction rules before implementing the modern project skeleton.
