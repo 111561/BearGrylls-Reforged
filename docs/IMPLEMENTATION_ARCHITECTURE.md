@@ -67,7 +67,7 @@ The intended gameplay boundary is:
 4. The server applies the actual consumption result and updates the inventory.
 5. The server sends only the visual state needed by clients; animation and particles remain presentation-only.
 
-This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The request protocol and server checks remain design constraints, not implemented behavior.
+This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The request protocol and Minecraft event/payload integration remain unimplemented. A pure Java `ConsumptionSessionState` now defines and tests the server-owned lifecycle: one start, 65 validated logical-server ticks, and cancellation on release, eligibility loss, selected-slot change, stack identity change, or stack-count change. This helper is not yet wired to NeoForge events or network payloads.
 
 ## 5. Skull persistence
 
@@ -102,7 +102,7 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - [x] Eat key mapping and client-side held-input sampling.
 - [ ] Verify original input trigger/release semantics.
 - [ ] Register network payloads after protocol semantics are recovered.
-- [ ] Server-side validation and consumption.
+- [x] Pure server-side consumption-session state machine and transition tests.\n- [ ] Wire session state to NeoForge server tick/input payload handlers.\n- [ ] Server-side profile execution and inventory consumption.
 - [ ] Multiplayer and dedicated-server tests.
 
 ### M3 — Original content
