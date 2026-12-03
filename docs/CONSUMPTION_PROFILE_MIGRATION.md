@@ -1,6 +1,6 @@
 # Consumption Profile Migration Worksheet
 
-> Status: schema established; original v2.5.0 table not yet transcribed.
+> Status: schema established; the main-class custom-item rows and their default configurable IDs have been transcribed. The complete vanilla table still needs systematic extraction and mapping.
 > Source of truth: the `ItemProperties` static initialization in the original BearGrylls 2.5.0 JAR.
 > Do not treat forum-era effect lists or guessed Minecraft item IDs as source data.
 
@@ -13,12 +13,12 @@ The first-pass bytecode audit identified these fields in the legacy `ItemPropert
 | `healValue` | `ConsumptionProfile.healValue` | Preserve exact integer value and establish how the original applies it before implementing behavior |
 | `satValue` | `ConsumptionProfile.saturationValue` | Preserve exact float value; do not round or clamp without evidence |
 | `potionID` | `EffectProfile.effect` | Map the legacy effect ID to a 1.21.1 registry-backed `Holder<MobEffect>`; record unresolved/removed effects explicitly |
-| `potionDur` | `EffectProfile.durationTicks` | Confirm the original unit and conversion before copying the number |
+| `potionDur` | `EffectProfile.durationTicks` | Confirmed: the getter returns the stored value multiplied by 20; migrate the resulting tick count, not the raw seconds-like argument |
 | `potionChance` | `EffectProfile.chance` | Preserve exact probability representation and determine the original random comparison semantics |
 | `flame` | `ConsumptionProfile.flame` | Data field is represented; its gameplay meaning and timing still need bytecode confirmation |
 | `name` | `ConsumptionProfile.name` | Determine whether this is a localization key, display label, or internal name before migration |
 
-## 2. Required extraction record
+## 2. Confirmed custom-item records\n\nThe main-class source confirms default configurable IDs 5021–5030 for custom items (5025 is the out-of-scope knife) and 3500 for the skull block. The `ItemProperties` custom rows are recorded in `docs/ORIGINAL_MOD_AUDIT.md`. These defaults are not stable identifiers: configuration can change them. The original item constructors subtract 256 for the legacy item constructor, while `ItemProperties.iList` uses the configured ID directly.\n\nZombie Ham has two distinct parameter sets in the original source: its ordinary food-item constructor uses saturation 0.5, effect duration argument 30 and chance 0.8; its `ItemProperties` row uses saturation 0.1, duration argument 25 and chance 0.9. Do not merge these until the input and packet classes establish which path consumes which values.\n\n## 3. Required extraction record
 
 For every static table entry, record:
 
@@ -39,7 +39,7 @@ For every static table entry, record:
 
 No entry is ready for production until its source value and target item mapping are both supported.
 
-## 3. Mapping rules
+## 4. Mapping rules
 
 1. Do not equate a 1.6.2 numeric item ID with a 1.21.1 registry ID.
 2. Resolve legacy numeric IDs against the exact 1.6.2 item/block registry context, including metadata variants where relevant.
@@ -49,7 +49,7 @@ No entry is ready for production until its source value and target item mapping 
 6. Do not infer missing values from the original forum post's “as of 1.0” effect list.
 7. Do not infer whether an omitted effect means guaranteed absence, a zero chance, or a special-case behavior until the original constructor and use path are understood.
 
-## 4. Modern model constraints
+## 5. Modern model constraints
 
 The current Java record is intentionally a data container. It does not enforce unverified numeric ranges or decide gameplay semantics.
 
@@ -62,7 +62,7 @@ The current Java record is intentionally a data container. It does not enforce u
 
 The current JUnit model tests cover basic scalar-field preservation and required non-null references. They do not prove any original v2.5.0 data values.
 
-## 5. Implementation gate
+## 6. Implementation gate
 
 The profile table must remain empty until the original static table is extracted and cross-checked. A partial table may be introduced only if each included row is independently verified and the incomplete coverage is clearly documented; unknown items must not silently receive guessed defaults.
 
