@@ -6,7 +6,7 @@ Bringing the original BearGrylls experience back to life with modern Minecraft t
 
 ## Project status
 
-The project is in the source-audit and initial implementation stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md). The modern implementation boundaries and unresolved decisions are tracked in [docs/IMPLEMENTATION_ARCHITECTURE.md](docs/IMPLEMENTATION_ARCHITECTURE.md) and [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). The initial custom-item scaffold is described in [docs/INITIAL_CONTENT_REGISTRATION.md](docs/INITIAL_CONTENT_REGISTRATION.md).
+The project is in the source-audit and initial implementation stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md). The modern implementation boundaries and unresolved decisions are tracked in [docs/IMPLEMENTATION_ARCHITECTURE.md](docs/IMPLEMENTATION_ARCHITECTURE.md) and [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). Performance and regression requirements are tracked in [docs/PERFORMANCE_POLICY.md](docs/PERFORMANCE_POLICY.md). The initial custom-item scaffold is described in [docs/INITIAL_CONTENT_REGISTRATION.md](docs/INITIAL_CONTENT_REGISTRATION.md).
 
 ## Principles
 
@@ -15,6 +15,7 @@ The project is in the source-audit and initial implementation stage. The first-p
 - Separate verified legacy behavior from assumptions and new improvements.
 - Keep the original asset provenance and redistribution permissions clear.
 - Treat player-rebindable controls as a required feature, not an optional convenience.
+- Optimize measured hot paths without changing verified gameplay or multiplayer behavior.
 
 ## Target
 
@@ -36,6 +37,10 @@ The project is in the source-audit and initial implementation stage. The first-p
 - The original consumption-property table remains incomplete. No unverified values have been filled in.
 - Original textures have not yet been migrated. Their pixel data must remain unchanged when migration begins.
 - The project has not yet been launch-tested in a Minecraft client or dedicated server. No playable release is available.
+
+## Performance status
+
+No concrete performance defect in the legacy mod has been confirmed. The current client input sampler is a bounded constant-time operation and is not an evidence-based optimization target. Future hot paths will be measured and optimized only with correctness/regression checks; see [docs/PERFORMANCE_POLICY.md](docs/PERFORMANCE_POLICY.md).
 
 ## Validation
 
