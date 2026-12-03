@@ -1,23 +1,13 @@
 package dev.beargrylls.reforged.item;
 
 import java.util.Optional;
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConsumptionProfileTest {
-    private static Holder<MobEffect> effectFixture() {
-        // A direct holder avoids bootstrapping the global game registries in a unit test.
-        MobEffect effect = new MobEffect(MobEffectCategory.BENEFICIAL, 0x55AA55) {};
-        return Holder.direct(effect);
-    }
-
     @Test
     void preservesLegacyScalarFieldsWithoutApplyingUnverifiedClamps() {
         ConsumptionProfile profile = new ConsumptionProfile(
@@ -51,36 +41,20 @@ class ConsumptionProfileTest {
 
     @Test
     void effectChanceUsesTheLegacyInclusiveComparison() {
-        ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 0.5F);
-
-        assertTrue(profile.shouldApply(0.5F));
-        assertTrue(profile.shouldApply(0.499F));
-        assertFalse(profile.shouldApply(0.501F));
+        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.5F, 0.5F));
+        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.499F, 0.5F));
+        assertFalse(ConsumptionProfile.EffectProfile.isChanceMet(0.501F, 0.5F));
     }
 
     @Test
     void effectChanceOfOneAcceptsEveryPossibleRandomFloat() {
-        ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 1.0F);
-
-        assertTrue(profile.shouldApply(0.0F));
-        assertTrue(profile.shouldApply(Math.nextDown(1.0F)));
+        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.0F, 1.0F));
+        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(Math.nextDown(1.0F), 1.0F));
     }
 
     @Test
     void effectChanceOfZeroPreservesTheInclusiveZeroBoundary() {
-        ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 0.0F);
-
-        assertTrue(profile.shouldApply(0.0F));
-        assertFalse(profile.shouldApply(Math.nextUp(0.0F)));
-    }
-
-    @Test
-    void effectProfileRequiresARegistryHolder() {
-        assertThrows(NullPointerException.class, () ->
-                new ConsumptionProfile.EffectProfile(null, 0, 0.0F)
-        );
+        assertTrue(ConsumptionProfile.EffectProfile.isChanceMet(0.0F, 0.0F));
+        assertFalse(ConsumptionProfile.EffectProfile.isChanceMet(Math.nextUp(0.0F), 0.0F));
     }
 }
