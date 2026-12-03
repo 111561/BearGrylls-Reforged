@@ -67,7 +67,7 @@ The intended gameplay boundary is:
 4. The server applies the actual consumption result and updates the inventory.
 5. The server sends only the visual state needed by clients; animation and particles remain presentation-only.
 
-This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The client now sends only Eat-key state transitions (`keyDown` / `keyUp`). The server receives these through the registered play-phase payload and maintains one `ConsumptionSessionState` per player UUID. `PlayerTickEvent.Post` validates the server-observed selected slot, stack object identity, stack count, and basic eligibility on each logical-server tick. The current integration only times and cancels sessions; it deliberately does not apply healing, effects, damage, item consumption, or visual feedback.
+This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The client now sends only Eat-key state transitions (`keyDown` / `keyUp`). The server receives these through the registered play-phase payload and maintains one `ConsumptionSessionController` per player UUID. `PlayerTickEvent.Post` validates the server-observed selected slot, stack object identity, stack count, and basic eligibility on each logical-server tick. The controller supports another 65-tick cycle while the key remains held, and release/logout clears the held state. The current integration only times and cancels sessions; it deliberately does not apply healing, effects, damage, item consumption, or visual feedback.
 
 ## 5. Skull persistence
 
@@ -105,6 +105,7 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - [x] Pure server-side consumption-session state machine and transition tests.
 - [x] Send client key-state transitions and route them to server session lifecycle.
 - [x] Validate per-player sessions on logical-server player ticks.
+- [x] Test held-key repeat cycles, release cancellation, and slot-change restart in the pure controller.
 - [ ] Add automated tests for the Minecraft event/network integration and run client/server smoke tests.
 - [ ] Server-side profile execution and inventory consumption.
 - [ ] Multiplayer and dedicated-server tests.
@@ -130,7 +131,7 @@ The current JUnit suite covers the client input-state helper:
 
 GitHub Actions has repeatedly completed the build and JUnit test tasks successfully for earlier commits. The current client-to-server session integration is awaiting its own CI result.
 
-These tests validate the current helper implementation only. They do not prove parity with the original input handler, nor do they replace an in-game client/server test.
+These tests validate the pure input/session helpers and controller only. They do not prove parity with the original input handler, nor do they replace an in-game client/server test.
 
 ## 9. Reference documentation
 
