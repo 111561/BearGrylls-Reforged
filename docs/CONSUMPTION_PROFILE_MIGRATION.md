@@ -18,7 +18,13 @@ The first-pass bytecode audit identified these fields in the legacy `ItemPropert
 | `flame` | `ConsumptionProfile.flame` | Data field is represented; its gameplay meaning and timing still need bytecode confirmation |
 | `name` | `ConsumptionProfile.name` | Determine whether this is a localization key, display label, or internal name before migration |
 
-## 2. Confirmed custom-item records\n\nThe main-class source confirms default configurable IDs 5021–5030 for custom items (5025 is the out-of-scope knife) and 3500 for the skull block. The `ItemProperties` custom rows are recorded in `docs/ORIGINAL_MOD_AUDIT.md`. These defaults are not stable identifiers: configuration can change them. The original item constructors subtract 256 for the legacy item constructor, while `ItemProperties.iList` uses the configured ID directly.\n\nZombie Ham has two distinct parameter sets in the original source: its ordinary food-item constructor uses saturation 0.5, effect duration argument 30 and chance 0.8; its `ItemProperties` row uses saturation 0.1, duration argument 25 and chance 0.9. Do not merge these until the input and packet classes establish which path consumes which values.\n\n## 3. Required extraction record
+## 2. Confirmed custom-item records
+
+The main-class source confirms default configurable IDs 5021–5030 for custom items (5025 is the out-of-scope knife) and 3500 for the skull block. These defaults are not stable identifiers: configuration can change them. The original item constructors subtract 256 for the legacy item constructor, while `ItemProperties.iList` uses the configured ID directly.
+
+Zombie Ham has two distinct parameter sets in the original source: its ordinary food-item constructor uses saturation 0.5, effect duration argument 30 and chance 0.8; its `ItemProperties` row uses saturation 0.1, duration argument 25 and chance 0.9. Do not merge these until the input and packet classes establish which path consumes which values.
+
+## 3. Required extraction record
 
 For every static table entry, record:
 
@@ -49,7 +55,11 @@ No entry is ready for production until its source value and target item mapping 
 6. Do not infer missing values from the original forum post's “as of 1.0” effect list.
 7. Do not infer whether an omitted effect means guaranteed absence, a zero chance, or a special-case behavior until the original constructor and use path are understood.
 
-## 5. Verified effect probability semantics\n\n`PacketHandler.getPot` compares the generated random float using `rand <= potionChance`. The modern `EffectProfile.shouldApply(float)` helper preserves that inclusive comparison. Boundary tests cover rolls equal to the chance, immediately above/below it, and chances of zero and one. Because `Random.nextFloat()` can return exactly `0.0F`, a zero chance is not mathematically guaranteed to reject every roll under the original comparison; this edge case is intentionally preserved rather than silently normalized.\n\n## 6. Modern model constraints
+## 5. Verified effect probability semantics
+
+`PacketHandler.getPot` compares the generated random float using `rand <= potionChance`. The modern `EffectProfile.shouldApply(float)` helper preserves that inclusive comparison. Boundary tests cover rolls equal to the chance, immediately above/below it, and chances of zero and one. Because `Random.nextFloat()` can return exactly `0.0F`, a zero chance is not mathematically guaranteed to reject every roll under the original comparison; this edge case is intentionally preserved rather than silently normalized.
+
+## 6. Modern model constraints
 
 The current Java record is intentionally a data container. It does not enforce unverified numeric ranges or decide gameplay semantics.
 
