@@ -44,7 +44,7 @@ public final class EatInputHandler {
 
         STATE.tick(
                 ModKeyMappings.EAT.isDown(),
-                player.getInventory().getSelectedSlot()
+                player.getInventory().selected
         );
     }
 }
