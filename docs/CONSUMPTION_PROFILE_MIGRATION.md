@@ -14,7 +14,7 @@ The first-pass bytecode audit identified these fields in the legacy `ItemPropert
 | `satValue` | `ConsumptionProfile.saturationValue` | Preserve exact float value; do not round or clamp without evidence |
 | `potionID` | `EffectProfile.effect` | Map the legacy effect ID to a 1.21.1 registry-backed `Holder<MobEffect>`; record unresolved/removed effects explicitly |
 | `potionDur` | `EffectProfile.durationTicks` | Confirmed: the getter returns the stored value multiplied by 20; migrate the resulting tick count, not the raw seconds-like argument |
-| `potionChance` | `EffectProfile.chance` | Preserve exact probability representation and determine the original random comparison semantics |
+| `potionChance` | `EffectProfile.chance` | Preserve the exact float and the confirmed inclusive `random.nextFloat() <= chance` comparison; do not rewrite it as `<` |
 | `flame` | `ConsumptionProfile.flame` | Data field is represented; its gameplay meaning and timing still need bytecode confirmation |
 | `name` | `ConsumptionProfile.name` | Determine whether this is a localization key, display label, or internal name before migration |
 
@@ -49,7 +49,7 @@ No entry is ready for production until its source value and target item mapping 
 6. Do not infer missing values from the original forum post's “as of 1.0” effect list.
 7. Do not infer whether an omitted effect means guaranteed absence, a zero chance, or a special-case behavior until the original constructor and use path are understood.
 
-## 5. Modern model constraints
+## 5. Verified effect probability semantics\n\n`PacketHandler.getPot` compares the generated random float using `rand <= potionChance`. The modern `EffectProfile.shouldApply(float)` helper preserves that inclusive comparison. Boundary tests cover rolls equal to the chance, immediately above/below it, and chances of zero and one. Because `Random.nextFloat()` can return exactly `0.0F`, a zero chance is not mathematically guaranteed to reject every roll under the original comparison; this edge case is intentionally preserved rather than silently normalized.\n\n## 6. Modern model constraints
 
 The current Java record is intentionally a data container. It does not enforce unverified numeric ranges or decide gameplay semantics.
 
@@ -62,7 +62,7 @@ The current Java record is intentionally a data container. It does not enforce u
 
 The current JUnit model tests cover basic scalar-field preservation and required non-null references. They do not prove any original v2.5.0 data values.
 
-## 6. Implementation gate
+## 7. Implementation gate
 
 The profile table must remain empty until the original static table is extracted and cross-checked. A partial table may be introduced only if each included row is independently verified and the incomplete coverage is clearly documented; unknown items must not silently receive guessed defaults.
 
