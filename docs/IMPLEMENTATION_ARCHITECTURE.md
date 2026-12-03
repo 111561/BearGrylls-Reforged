@@ -1,7 +1,7 @@
 # Implementation Architecture Plan
 
 > Target: Minecraft 1.21.1 + NeoForge  
-> Status: implementation scaffold; legacy behavior remains subject to bytecode verification.
+> Status: buildable implementation scaffold; legacy behavior remains subject to bytecode verification.
 
 ## 1. Design constraints
 
@@ -59,15 +59,15 @@ Start with a typed Java model and a single authoritative mapping layer. If the f
 
 ## 4. Eat input and authority
 
-Proposed flow:
+The intended gameplay boundary is:
 
 1. The client registers the legacy Eat action as a modern key mapping.
-2. Client input sends a small intent payload; it does not tell the server what effect to apply.
-3. The server checks the player's current held stack, the corresponding profile, applicable vanilla restrictions, and any original timing/cooldown rules recovered from the JAR.
+2. Client input will send a small intent payload only after the original trigger conditions are verified; it must not tell the server what effect to apply.
+3. The server checks the player's current held stack, the corresponding profile, applicable vanilla restrictions, and original timing/cooldown rules recovered from the JAR.
 4. The server applies the actual consumption result and updates the inventory.
 5. The server sends only the visual state needed by clients; animation and particles remain presentation-only.
 
-This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent.
+This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The request protocol and server checks remain design constraints, not implemented behavior.
 
 ## 5. Skull persistence
 
@@ -91,14 +91,17 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - Verify skull placement and attribution behavior.
 
 ### M1 — Buildable project
-- Gradle/NeoForge 1.21.1 project.
-- Mod metadata and resource layout.
-- Minimal mod entry point.
-- CI build verification: passed.
+- [x] Gradle/NeoForge 1.21.1 project.
+- [x] Mod metadata and resource layout.
+- [x] Minimal mod entry point.
+- [x] CI build verification.
+- [ ] Minecraft client and dedicated-server launch smoke tests.
 
 ### M2 — Core interaction
 - [x] Profile model and empty authoritative lookup abstraction.
-- [ ] Eat key mapping and network intent.
+- [x] Eat key mapping and client-side held-input sampling.
+- [ ] Verify original input trigger/release semantics.
+- [ ] Register network payloads after protocol semantics are recovered.
 - [ ] Server-side validation and consumption.
 - [ ] Multiplayer and dedicated-server tests.
 
@@ -113,7 +116,19 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - Verify localization, original textures, persistence, and edge cases.
 - Publish only after asset redistribution permissions are clear.
 
-## 8. Reference documentation
+## 8. Automated tests and current validation
+
+The current JUnit suite covers the client input-state helper:
+- consecutive held-tick counting;
+- resetting the counter when the selected hotbar slot changes;
+- provisional reset behavior when the key is released;
+- explicit transient-state reset.
+
+GitHub Actions completed the build and JUnit test tasks successfully for commit `f481bc28fe0b56c183639420ee3d66f1236b2437`.
+
+These tests validate the current helper implementation only. They do not prove parity with the original input handler, nor do they replace an in-game client/server test.
+
+## 9. Reference documentation
 
 - [NeoForge 1.21.1 Registries](https://docs.neoforged.net/docs/1.21.1/concepts/registries/)
 - [NeoForge Data Maps](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/)
