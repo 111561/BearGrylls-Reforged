@@ -20,7 +20,7 @@ class ConsumptionSessionControllerTest {
     }
 
     @Test
-    void heldKeyAutomaticallyBeginsAnotherCycleAfterCompletion() {
+    void heldKeyBeginsAnotherCycleOnTheTickAfterCompletion() {
         ConsumptionSessionController controller = new ConsumptionSessionController();
         Object stack = new Object();
         controller.setKeyHeld(true, 1, stack, 3, true);
@@ -33,6 +33,11 @@ class ConsumptionSessionControllerTest {
         assertEquals(ConsumptionSessionState.TickResult.COMPLETED,
                 controller.tick(1, stack, 3, true));
         assertTrue(controller.isKeyHeld());
+        assertFalse(controller.isActive());
+        assertEquals(0, controller.elapsedTicks());
+
+        assertEquals(ConsumptionSessionState.TickResult.WAITING,
+                controller.tick(1, stack, 3, true));
         assertTrue(controller.isActive());
         assertEquals(0, controller.elapsedTicks());
 
@@ -42,7 +47,7 @@ class ConsumptionSessionControllerTest {
         }
         assertEquals(ConsumptionSessionState.TickResult.COMPLETED,
                 controller.tick(1, stack, 3, true));
-        assertTrue(controller.isActive());
+        assertFalse(controller.isActive());
     }
 
     @Test
