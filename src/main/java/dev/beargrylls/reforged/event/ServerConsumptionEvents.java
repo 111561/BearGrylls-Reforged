@@ -1,9 +1,11 @@
 package dev.beargrylls.reforged.event;
 
 import dev.beargrylls.reforged.BearGryllsReforged;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,8 +25,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
         bus = EventBusSubscriber.Bus.GAME
 )
 public final class ServerConsumptionEvents {
-    private static final Map<UUID, ConsumptionSessionState> SESSIONS =
-            new ConcurrentHashMap<>();
+    // All access occurs on the logical server thread.
+    private static final Map<UUID, ConsumptionSessionState> SESSIONS = new HashMap<>();
+    private static final Set<UUID> HELD_PLAYERS = new HashSet<>();
 
     private ServerConsumptionEvents() {}
 
@@ -39,30 +42,17 @@ public final class ServerConsumptionEvents {
 
         UUID playerId = serverPlayer.getUUID();
         if (!keyDown) {
-            ConsumptionSessionState existing = SESSIONS.get(playerId);
+            HELD_PLAYERS.remove(playerId);
+            ConsumptionSessionState existing = SESSIONS.remove(playerId);
             if (existing != null) {
                 existing.cancel();
-                SESSIONS.remove(playerId, existing);
             }
             return;
         }
 
-        ItemStack selected = serverPlayer.getInventory().getSelected();
-        if (selected.isEmpty()) {
-            return;
-        }
-
-        ConsumptionSessionState session = SESSIONS.computeIfAbsent(
-                playerId, ignored -> new ConsumptionSessionState()
-        );
-        boolean started = session.start(
-                serverPlayer.getInventory().selected,
-                selected,
-                selected.getCount()
-        );
-        if (!started && !session.isActive()) {
-            SESSIONS.remove(playerId, session);
-        }
+        // Repeated "down" messages must not restart an active session.
+        HELD_PLAYERS.add(playerId);
+        startSessionIfPossible(serverPlayer);
     }
 
     @SubscribeEvent
@@ -73,8 +63,14 @@ public final class ServerConsumptionEvents {
         }
 
         UUID playerId = serverPlayer.getUUID();
+        if (!HELD_PLAYERS.contains(playerId)) {
+            return;
+        }
+
         ConsumptionSessionState session = SESSIONS.get(playerId);
-        if (session == null || !session.isActive()) {
+        if (session == null) {
+            // The original input handler can begin again while the key remains held.
+            startSessionIfPossible(serverPlayer);
             return;
         }
 
@@ -97,9 +93,29 @@ public final class ServerConsumptionEvents {
         }
     }
 
+    private static void startSessionIfPossible(ServerPlayer player) {
+        UUID playerId = player.getUUID();
+        if (!HELD_PLAYERS.contains(playerId) || SESSIONS.containsKey(playerId)
+                || !player.isAlive()) {
+            return;
+        }
+
+        ItemStack selected = player.getInventory().getSelected();
+        if (selected.isEmpty()) {
+            return;
+        }
+
+        ConsumptionSessionState session = new ConsumptionSessionState();
+        if (session.start(player.getInventory().selected, selected, selected.getCount())) {
+            SESSIONS.put(playerId, session);
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        ConsumptionSessionState session = SESSIONS.remove(event.getEntity().getUUID());
+        UUID playerId = event.getEntity().getUUID();
+        HELD_PLAYERS.remove(playerId);
+        ConsumptionSessionState session = SESSIONS.remove(playerId);
         if (session != null) {
             session.cancel();
         }
