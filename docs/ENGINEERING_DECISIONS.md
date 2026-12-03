@@ -24,9 +24,18 @@ Use NeoForge's modern registration flow for ordinary content:
 
 Do not recreate legacy numeric IDs or old FML registration mechanisms. Registry names and legacy numeric IDs are not interchangeable; the legacy-to-modern mapping must be documented separately.
 
-## 3. Client input
+## 3. Client input and mandatory key customization
 
-Register the Eat key through `RegisterKeyMappingsEvent`.
+**Hard requirement: the Eat action must be rebindable by the player in Minecraft's Controls menu. R is only the default binding, never a hard-coded gameplay input.**
+
+Implementation requirements:
+
+- Register exactly one named Eat `KeyMapping` through `RegisterKeyMappingsEvent` on the physical client.
+- Place it in the BearGrylls category and provide localized names for both the category and action.
+- Use the registered `KeyMapping` as the sole input source everywhere. Do not separately poll GLFW's R key, a raw keyboard event, or a duplicated constant.
+- Read the mapping's current state so changing the binding in Controls immediately changes which input drives the action.
+- Preserve the normal Minecraft key-binding configuration behavior; do not implement a separate custom keybind settings screen or hard-coded config value.
+- Keep the mapping client-only; common initialization and dedicated-server code must not load client classes.
 
 Verified legacy facts:
 - The default key is R.
@@ -42,12 +51,23 @@ Modern API boundaries:
 - Common mod initialization must not eagerly reference client-only classes.
 
 Current implementation:
-- `ModKeyMappings` registers the configurable R mapping.
+- `ModKeyMappings` registers the configurable Eat mapping, with R as its default.
 - `EatInputState` provides a held-tick counter and selected-slot reset.
-- `EatInputHandler` samples the mapping during `ClientTickEvent.Post` and resets transient state when no local player is present or the local player instance changes.
+- `EatInputHandler` samples `ModKeyMappings.EAT` during `ClientTickEvent.Post`; it does not poll R directly.
+- The handler resets transient state when no local player is present or the local player instance changes.
 - The helper currently resets the counter when the key is released. This is provisional and must be checked against the legacy bytecode.
 - The tick handler does not send packets or trigger gameplay.
 - The exact trigger threshold, packet timing, repeat behavior, and key-release semantics remain unresolved. Do not send packets or trigger gameplay until those details are verified.
+
+Acceptance checks for the key customization requirement:
+1. The Eat action appears in Options → Controls under the BearGrylls category.
+2. R is shown as its initial/default binding.
+3. The player can assign a different key in Controls.
+4. After rebinding, holding the newly assigned input is what the Eat input sampler observes; the old R key no longer independently activates the action.
+5. The selected binding remains governed by Minecraft's normal key-mapping settings across a restart.
+6. No dedicated-server class-loading regression is introduced.
+
+These are required manual in-game checks; CI compilation alone does not prove the Controls screen behavior.
 
 ## 4. Network payload boundaries
 
@@ -107,6 +127,7 @@ Do not decide placement rules, default values, display behavior, or attribution 
 7. Add client key handling and visual synchronization.
 8. Implement custom content, skull persistence, and rendering after the relevant legacy behavior is verified.
 9. Add automated build checks and a dedicated-server smoke test.
+10. Manually verify the mandatory configurable Eat key acceptance checks in a launched client.
 
 ## 9. Evidence and references
 
