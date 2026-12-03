@@ -67,7 +67,7 @@ The intended gameplay boundary is:
 4. The server applies the actual consumption result and updates the inventory.
 5. The server sends only the visual state needed by clients; animation and particles remain presentation-only.
 
-This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The request protocol and Minecraft event/payload integration remain unimplemented. A pure Java `ConsumptionSessionState` now defines and tests the server-owned lifecycle: one start, 65 validated logical-server ticks, and cancellation on release, eligibility loss, selected-slot change, stack identity change, or stack-count change. This helper is not yet wired to NeoForge events or network payloads.
+This prevents clients from authoritatively granting themselves effects and keeps multiplayer outcomes consistent. The client now sends only Eat-key state transitions (`keyDown` / `keyUp`). The server receives these through the registered play-phase payload and maintains one `ConsumptionSessionState` per player UUID. `PlayerTickEvent.Post` validates the server-observed selected slot, stack object identity, stack count, and basic eligibility on each logical-server tick. The current integration only times and cancels sessions; it deliberately does not apply healing, effects, damage, item consumption, or visual feedback.
 
 ## 5. Skull persistence
 
@@ -101,10 +101,11 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - [x] Profile model and empty authoritative lookup abstraction.
 - [x] Eat key mapping and client-side held-input sampling.
 - [ ] Verify original input trigger/release semantics.
-- [ ] Register network payloads after protocol semantics are recovered.
+- [x] Register the serverbound Eat input payload.
 - [x] Pure server-side consumption-session state machine and transition tests.
-- [x] Define and register the serverbound Eat input payload (transport only; handler currently records receipt for verification).
-- [ ] Connect input payloads to per-player session lifecycle and NeoForge server ticks.
+- [x] Send client key-state transitions and route them to server session lifecycle.
+- [x] Validate per-player sessions on logical-server player ticks.
+- [ ] Add automated tests for the Minecraft event/network integration and run client/server smoke tests.
 - [ ] Server-side profile execution and inventory consumption.
 - [ ] Multiplayer and dedicated-server tests.
 
@@ -127,7 +128,7 @@ The current JUnit suite covers the client input-state helper:
 - provisional reset behavior when the key is released;
 - explicit transient-state reset.
 
-GitHub Actions completed the build and JUnit test tasks successfully for commit `f481bc28fe0b56c183639420ee3d66f1236b2437`.
+GitHub Actions has repeatedly completed the build and JUnit test tasks successfully for earlier commits. The current client-to-server session integration is awaiting its own CI result.
 
 These tests validate the current helper implementation only. They do not prove parity with the original input handler, nor do they replace an in-game client/server test.
 
