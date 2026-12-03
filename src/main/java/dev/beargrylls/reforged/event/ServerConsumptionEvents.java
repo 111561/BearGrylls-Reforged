@@ -2,9 +2,7 @@ package dev.beargrylls.reforged.event;
 
 import dev.beargrylls.reforged.BearGryllsReforged;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -26,8 +24,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 )
 public final class ServerConsumptionEvents {
     // All access occurs on the logical server thread.
-    private static final Map<UUID, ConsumptionSessionState> SESSIONS = new HashMap<>();
-    private static final Set<UUID> HELD_PLAYERS = new HashSet<>();
+    private static final Map<UUID, ConsumptionSessionController> SESSIONS = new HashMap<>();
 
     private ServerConsumptionEvents() {}
 
@@ -42,17 +39,23 @@ public final class ServerConsumptionEvents {
 
         UUID playerId = serverPlayer.getUUID();
         if (!keyDown) {
-            HELD_PLAYERS.remove(playerId);
-            ConsumptionSessionState existing = SESSIONS.remove(playerId);
-            if (existing != null) {
-                existing.cancel();
+            ConsumptionSessionController controller = SESSIONS.remove(playerId);
+            if (controller != null) {
+                controller.reset();
             }
             return;
         }
 
-        // Repeated "down" messages must not restart an active session.
-        HELD_PLAYERS.add(playerId);
-        startSessionIfPossible(serverPlayer);
+        ItemStack selected = serverPlayer.getInventory().getSelected();
+        ConsumptionSessionController controller =
+                SESSIONS.computeIfAbsent(playerId, ignored -> new ConsumptionSessionController());
+        controller.setKeyHeld(
+                true,
+                serverPlayer.getInventory().selected,
+                selected.isEmpty() ? null : selected,
+                selected.getCount(),
+                !selected.isEmpty() && serverPlayer.isAlive()
+        );
     }
 
     @SubscribeEvent
@@ -63,19 +66,13 @@ public final class ServerConsumptionEvents {
         }
 
         UUID playerId = serverPlayer.getUUID();
-        if (!HELD_PLAYERS.contains(playerId)) {
-            return;
-        }
-
-        ConsumptionSessionState session = SESSIONS.get(playerId);
-        if (session == null) {
-            // The original input handler can begin again while the key remains held.
-            startSessionIfPossible(serverPlayer);
+        ConsumptionSessionController controller = SESSIONS.get(playerId);
+        if (controller == null) {
             return;
         }
 
         ItemStack selected = serverPlayer.getInventory().getSelected();
-        ConsumptionSessionState.TickResult result = session.tick(
+        ConsumptionSessionState.TickResult result = controller.tick(
                 serverPlayer.getInventory().selected,
                 selected.isEmpty() ? null : selected,
                 selected.getCount(),
@@ -84,43 +81,19 @@ public final class ServerConsumptionEvents {
 
         if (result == ConsumptionSessionState.TickResult.CANCELLED
                 || result == ConsumptionSessionState.TickResult.COMPLETED) {
-            SESSIONS.remove(playerId, session);
             BearGryllsReforged.LOGGER.debug(
                     "Eat session {} for player {}",
                     result.name().toLowerCase(),
                     playerId
             );
-            // If the key is still held, begin the next legacy-length cycle
-            // from this tick rather than inserting an extra idle tick.
-            startSessionIfPossible(serverPlayer);
-        }
-    }
-
-    private static void startSessionIfPossible(ServerPlayer player) {
-        UUID playerId = player.getUUID();
-        if (!HELD_PLAYERS.contains(playerId) || SESSIONS.containsKey(playerId)
-                || !player.isAlive()) {
-            return;
-        }
-
-        ItemStack selected = player.getInventory().getSelected();
-        if (selected.isEmpty()) {
-            return;
-        }
-
-        ConsumptionSessionState session = new ConsumptionSessionState();
-        if (session.start(player.getInventory().selected, selected, selected.getCount())) {
-            SESSIONS.put(playerId, session);
         }
     }
 
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID playerId = event.getEntity().getUUID();
-        HELD_PLAYERS.remove(playerId);
-        ConsumptionSessionState session = SESSIONS.remove(playerId);
-        if (session != null) {
-            session.cancel();
+        ConsumptionSessionController controller = SESSIONS.remove(event.getEntity().getUUID());
+        if (controller != null) {
+            controller.reset();
         }
     }
 }
