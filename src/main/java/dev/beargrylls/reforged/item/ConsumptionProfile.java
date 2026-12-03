@@ -42,6 +42,14 @@ public record ConsumptionProfile(
          * is compared with {@code <=}, not {@code <}.
          */
         public boolean shouldApply(float randomRoll) {
+            return isChanceMet(randomRoll, chance);
+        }
+
+        /**
+         * Pure legacy probability comparison, separated from registry data so
+         * the exact boundary behavior can be tested without game bootstrap.
+         */
+        public static boolean isChanceMet(float randomRoll, float chance) {
             return randomRoll <= chance;
         }
     }
