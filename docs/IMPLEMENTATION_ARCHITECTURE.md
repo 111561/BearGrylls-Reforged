@@ -1,7 +1,7 @@
 # Implementation Architecture Plan
 
 > Target: Minecraft 1.21.1 + NeoForge  
-> Status: design proposal; legacy behavior remains subject to bytecode verification.
+> Status: implementation scaffold; legacy behavior remains subject to bytecode verification.
 
 ## 1. Design constraints
 
@@ -10,6 +10,7 @@
 - Keep client-only input, animation, particles, and rendering out of common initialization paths.
 - Use modern registry and resource systems; do not emulate numeric legacy IDs or old FML internals.
 - Do not assign unverified food values, potion effects, probabilities, or timing.
+- Reuse the original mod's texture files unchanged; only resource paths and modern model references may change.
 
 ## 2. Proposed module boundaries
 
@@ -20,7 +21,7 @@
 | `registry/ModBlocks` | Skull block registration |
 | `registry/ModBlockEntities` | Skull block-entity type registration |
 | `item/ConsumptionProfile` | Immutable representation of the original per-item properties |
-| `item/ConsumptionProfiles` | Lookup of the profile associated with a vanilla or modded item |
+| `item/ConsumptionProfiles` | Authoritative lookup of verified profiles for vanilla or modded items |
 | `event/ConsumptionEvents` | Server-side validation and execution of consumption |
 | `network/ModPayloads` | Client request and server-to-client visual synchronization |
 | `client/ModKeyMappings` | Eat key registration and client input |
@@ -44,9 +45,13 @@ The first-pass bytecode inspection confirms these legacy fields:
 - flame flag
 - display/name string
 
-The modern model should use typed values rather than legacy integer IDs wherever possible. In particular, potion effects should resolve through the 1.21.1 built-in effect registry and be represented by registry keys/holders.
+The modern model uses typed values rather than legacy integer IDs. Potion effects are represented by registry-backed holders.
 
-A profile should not be considered complete until its legacy values and target-item mapping have been extracted and checked. Missing or unknown values must remain explicitly unresolved rather than silently defaulting to guessed gameplay.
+The project now has:
+- `ConsumptionProfile`: immutable typed profile model.
+- `ConsumptionProfiles`: authoritative item-to-profile lookup abstraction.
+
+The lookup table is deliberately empty. It must remain empty until the complete legacy table and target-item mappings are extracted and verified. This is preferable to inventing values or attaching behavior to the wrong item.
 
 ### Data storage direction
 
@@ -89,22 +94,23 @@ The exact meaning, defaults, placement rules, and display behavior must be verif
 - Gradle/NeoForge 1.21.1 project.
 - Mod metadata and resource layout.
 - Minimal mod entry point.
-- CI or local build verification.
+- CI build verification: passed.
 
 ### M2 — Core interaction
-- Profile model and lookup.
-- Eat key mapping and network intent.
-- Server-side validation and consumption.
-- Multiplayer and dedicated-server tests.
+- [x] Profile model and empty authoritative lookup abstraction.
+- [ ] Eat key mapping and network intent.
+- [ ] Server-side validation and consumption.
+- [ ] Multiplayer and dedicated-server tests.
 
 ### M3 — Original content
 - Custom consumable items.
 - Zombie armor.
 - Skull block, item, block entity, and renderer.
+- Original texture migration, byte-for-byte unchanged.
 
 ### M4 — Fidelity pass
 - Compare every profile and behavior against the source audit.
-- Verify localization, textures, persistence, and edge cases.
+- Verify localization, original textures, persistence, and edge cases.
 - Publish only after asset redistribution permissions are clear.
 
 ## 8. Reference documentation
