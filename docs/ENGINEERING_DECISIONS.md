@@ -9,9 +9,9 @@
 - Mod loader: NeoForge for Minecraft 1.21.1
 - Java toolchain: Java 21
 - Mod ID: `beargrylls`
-- Base package: to be finalized when the Gradle project is created.
+- Base package: `dev.beargrylls.reforged`
 
-The NeoForge 1.21.1 MDK uses a Java 21 toolchain. The exact NeoForge build must be pinned in the project properties and checked against the selected MDK; do not treat a version shown by a moving template branch as a permanent project requirement.
+The project pins the target NeoForge build in `gradle.properties`. Keep the toolchain aligned with the selected 1.21.1 MDK.
 
 ## 2. Registration
 
@@ -28,12 +28,24 @@ Do not recreate legacy numeric IDs or old FML registration mechanisms. Registry 
 
 Register the Eat key through `RegisterKeyMappingsEvent`.
 
-This event is fired on the logical client only. Therefore:
+Verified legacy facts:
+- The default key is R.
+- The legacy handler tracks held-input timing.
+- Its state resets when the selected inventory slot changes.
+- It sends a `BeargryllsStart` packet.
 
-- Key mapping declarations and input polling belong in client-only code.
+Modern API boundaries:
+- `RegisterKeyMappingsEvent` is a mod-bus event fired on the logical client.
+- Held input must be sampled during client ticks; use the mapping's down-state rather than `consumeClick()`, which represents discrete presses.
+- Client tick handling belongs on the game event bus and must remain in client-only code.
 - Common mod initialization must not eagerly reference client-only classes.
-- The default legacy key was R, but the modern key should remain configurable through Minecraft's Controls screen.
-- The exact hold threshold and repeat behavior remain unresolved until the legacy handler has been fully audited.
+
+Current implementation:
+- `ModKeyMappings` registers the configurable R mapping.
+- `EatInputState` provides a small held-tick counter and selected-slot reset.
+- The counter helper is not yet connected to the client tick event.
+- Its key-release reset is provisional and must be checked against the legacy bytecode.
+- The exact trigger threshold, packet timing, and repeat behavior remain unresolved. Do not send packets or trigger gameplay until those details are verified.
 
 ## 4. Network payload boundaries
 
@@ -68,7 +80,7 @@ Do not fill in defaults for unknown legacy values. Keep unresolved mappings expl
 
 ### Data Maps decision
 
-Data Maps are a candidate, not yet a final decision. First build the typed model and authoritative lookup abstraction. Decide whether Data Maps add real value only after the complete profile count, override requirements, and reload behavior are known.
+Data Maps are a candidate, not yet a final decision. First build the typed model and authoritative lookup abstraction. Decide whether Data Maps add real value only after the complete legacy table, override requirements, and reload behavior are known.
 
 ## 6. Skull data
 
@@ -88,15 +100,18 @@ Do not decide placement rules, default values, display behavior, or attribution 
 2. Add mod metadata and the minimal mod entry point.
 3. Add registration classes for content confirmed by the audit.
 4. Add the typed consumption model without fabricated entries.
-5. Add payload registration and server-side request validation.
-6. Add client key handling and visual synchronization.
-7. Implement custom content, skull persistence, and rendering after the relevant legacy behavior is verified.
-8. Add automated build checks and a dedicated-server smoke test.
+5. Verify the complete legacy held-input state machine.
+6. Add payload registration and server-side request validation.
+7. Add client key handling and visual synchronization.
+8. Implement custom content, skull persistence, and rendering after the relevant legacy behavior is verified.
+9. Add automated build checks and a dedicated-server smoke test.
 
 ## 9. Evidence and references
 
-The following version-specific references informed these decisions:
+The following version-specific references inform the modern API choices:
 
+- [NeoForge 1.21.1 key mappings](https://docs.neoforged.net/docs/1.21.1/misc/keymappings/)
+- [NeoForge 1.21.1 ClientTickEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/client/event/ClientTickEvent.html)
 - [NeoForge 1.21.1 networking: registering payloads](https://docs.neoforged.net/docs/1.21.1/networking/payload/)
 - [NeoForge 1.21.1 API: RegisterPayloadHandlersEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/network/event/RegisterPayloadHandlersEvent.html)
 - [NeoForge 1.21.1 API: RegisterKeyMappingsEvent](https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/client/event/RegisterKeyMappingsEvent.html)
