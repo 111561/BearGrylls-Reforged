@@ -3,5 +3,7 @@
   "item.beargrylls.zombie_ham": "Zombie Ham",
   "item.beargrylls.zombie_leather": "Zombie Leather",
   "item.beargrylls.spider_leg": "Spider Leg",
-  "item.beargrylls.creeper_leg": "Creeper Leg"
+  "item.beargrylls.creeper_leg": "Creeper Leg",
+  "key.categories.beargrylls": "BearGrylls",
+  "key.beargrylls.eat": "Eat"
 }
