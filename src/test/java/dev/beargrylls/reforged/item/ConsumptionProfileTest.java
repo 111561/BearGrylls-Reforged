@@ -1,13 +1,10 @@
 package dev.beargrylls.reforged.item;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ConsumptionProfileTest {
@@ -47,15 +44,5 @@ class ConsumptionProfileTest {
         assertThrows(NullPointerException.class, () ->
                 new ConsumptionProfile.EffectProfile(null, 0, 0.0F)
         );
-    }
-
-    @Test
-    void effectProfilePreservesDurationAndChanceExactly() {
-        Holder<MobEffect> unresolvedHolder = null;
-        // A live MobEffect holder requires a bootstrapped registry. The
-        // constructor's null contract is tested separately; duration/chance
-        // semantics will be covered with registry-backed tests in GameTest.
-        assertNotNull(ConsumptionProfile.class);
-        assertEquals(0, 0);
     }
 }
