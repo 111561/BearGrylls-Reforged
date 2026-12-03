@@ -1,7 +1,9 @@
 package dev.beargrylls.reforged.item;
 
 import java.util.Optional;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,6 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConsumptionProfileTest {
+    private static Holder<MobEffect> effectFixture() {
+        // A direct holder avoids bootstrapping the global game registries in a unit test.
+        MobEffect effect = new MobEffect(MobEffectCategory.BENEFICIAL, 0x55AA55) {};
+        return Holder.direct(effect);
+    }
+
     @Test
     void preservesLegacyScalarFieldsWithoutApplyingUnverifiedClamps() {
         ConsumptionProfile profile = new ConsumptionProfile(
@@ -44,7 +52,7 @@ class ConsumptionProfileTest {
     @Test
     void effectChanceUsesTheLegacyInclusiveComparison() {
         ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(MobEffects.REGENERATION, 200, 0.5F);
+                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 0.5F);
 
         assertTrue(profile.shouldApply(0.5F));
         assertTrue(profile.shouldApply(0.499F));
@@ -54,7 +62,7 @@ class ConsumptionProfileTest {
     @Test
     void effectChanceOfOneAcceptsEveryPossibleRandomFloat() {
         ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(MobEffects.REGENERATION, 200, 1.0F);
+                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 1.0F);
 
         assertTrue(profile.shouldApply(0.0F));
         assertTrue(profile.shouldApply(Math.nextDown(1.0F)));
@@ -63,7 +71,7 @@ class ConsumptionProfileTest {
     @Test
     void effectChanceOfZeroPreservesTheInclusiveZeroBoundary() {
         ConsumptionProfile.EffectProfile profile =
-                new ConsumptionProfile.EffectProfile(MobEffects.REGENERATION, 200, 0.0F);
+                new ConsumptionProfile.EffectProfile(effectFixture(), 200, 0.0F);
 
         assertTrue(profile.shouldApply(0.0F));
         assertFalse(profile.shouldApply(Math.nextUp(0.0F)));
