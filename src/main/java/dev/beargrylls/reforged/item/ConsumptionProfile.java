@@ -36,5 +36,13 @@ public record ConsumptionProfile(
         public EffectProfile {
             Objects.requireNonNull(effect, "effect");
         }
+
+        /**
+         * Preserves the legacy PacketHandler comparison: random.nextFloat()
+         * is compared with {@code <=}, not {@code <}.
+         */
+        public boolean shouldApply(float randomRoll) {
+            return randomRoll <= chance;
+        }
     }
 }
