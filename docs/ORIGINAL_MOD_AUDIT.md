@@ -55,7 +55,53 @@ The original implementation is Forge 1.6.2-era code. Its numeric item IDs, old F
 
 Texture paths are preserved as source references for the reimplementation. Asset licensing/redistribution should be confirmed before publishing the original artwork in a public build.
 
-## 4. Gameplay behavior: evidence and confidence
+## 4. Additional facts recovered from decompiled source
+
+### Main-class registration and configuration
+
+The decompiled `Beargrylls.java` confirms these default legacy configuration IDs:
+
+| Content | Config key | Default ID |
+|---|---|---:|
+| Zombie Ham | `ZombieHam` | 5021 |
+| Zombie Leather | `ZombieLeather` | 5022 |
+| Spider Leg | `SpiderLeg` | 5023 |
+| Creeper Leg | `CreeperLeg` | 5024 |
+| Knife (out of migration scope) | `Knife` | 5025 |
+| Zombie Helm | `ZombieHelm` | 5026 |
+| Zombie Chest | `ZombieChest` | 5027 |
+| Zombie Pants | `ZombiePants` | 5028 |
+| Zombie Shoes | `ZombieShoes` | 5029 |
+| Character Skull | `CharSkull` | 5030 |
+| Skull block | `BlockSkull` | 3500 |
+
+These are configurable legacy IDs, not modern registry identifiers. The old item constructors receive the configured item ID minus 256; the property table is indexed using the configured ID itself. The modern port must use stable registry identifiers and must not reproduce this numeric-ID scheme.
+
+### Confirmed custom consumption-table rows
+
+The `ItemProperties` source ties the following entries to the configurable IDs above. The legacy potion symbols remain obfuscated and are deliberately not translated here.
+
+| Entry | Default legacy ID | Heal | Saturation | Legacy effect symbol | Duration argument | Chance | Flame |
+|---|---:|---:|---:|---|---:|---:|---|
+| Zombie Ham | 5021 | 5 | 0.1 | `nh.s.H` | 25 | 0.9 | false |
+| Zombie Leather | 5022 | 1 | 0.1 | `nh.s.H` | 30 | 0.7 | false |
+| Spider Leg | 5023 | -1 | 0.0 | `nh.j.H` | 10 | 0.5 | false |
+| Creeper Leg / Creeper Foot | 5024 | 1 | 0.1 | `nh.g.H` | 40 | 1.0 | true |
+| Zombie Helm | 5026 | 1 | 0.0 | `nh.s.H` | 10 | 0.9 | false |
+| Zombie Chest | 5027 | 3 | 0.0 | `nh.s.H` | 10 | 0.9 | false |
+| Zombie Pants | 5028 | 2 | 0.0 | `nh.s.H` | 10 | 0.9 | false |
+| Zombie Shoes | 5029 | 1 | 0.0 | `nh.s.H` | 10 | 0.9 | false |
+| Character Skull | 5030 | 4 | 4.0 | `nh.g.H` | 60 | 1.0 | false |
+
+The duration getter multiplies the stored duration argument by 20, so the resulting duration is in ticks. The original source also shows that `flame` is set by a fluent `setFlame()` call on the applicable entries.
+
+### Important unresolved discrepancy: Zombie Ham
+
+The main-class constructor creates Zombie Ham with vanilla food parameters `heal=5` and `saturation=0.5F`, then configures a vanilla food effect using the obfuscated effect symbol `nh.s.H`, duration argument 30, amplifier 0 and chance 0.8. Separately, the `ItemProperties` table entry for Zombie Ham is heal 5, saturation 0.1F, effect symbol `nh.s.H`, duration argument 25 and chance 0.9.
+
+These are two distinct source-level parameter sets. Do not collapse them into one profile or choose one as authoritative for all consumption paths until `EatKeyHandler` and `PacketHandler` establish how the custom-key consumption path uses the table versus the item's ordinary food behavior.
+
+## 5. Gameplay behavior: evidence and confidence
 
 ### Confirmed from bytecode
 
