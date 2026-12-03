@@ -6,7 +6,7 @@ Bringing the original BearGrylls experience back to life with modern Minecraft t
 
 ## Project status
 
-The project is in the source-audit and initial implementation-scaffold stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md). The modern implementation boundaries and unresolved decisions are tracked in [docs/IMPLEMENTATION_ARCHITECTURE.md](docs/IMPLEMENTATION_ARCHITECTURE.md) and [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). The initial custom-item scaffold is described in [docs/INITIAL_CONTENT_REGISTRATION.md](docs/INITIAL_CONTENT_REGISTRATION.md).
+The project is in the source-audit and initial implementation stage. The first-pass inventory of the original BearGrylls 2.5.0 (Minecraft 1.6.2) JAR is documented in [docs/ORIGINAL_MOD_AUDIT.md](docs/ORIGINAL_MOD_AUDIT.md). The modern implementation boundaries and unresolved decisions are tracked in [docs/IMPLEMENTATION_ARCHITECTURE.md](docs/IMPLEMENTATION_ARCHITECTURE.md) and [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). The initial custom-item scaffold is described in [docs/INITIAL_CONTENT_REGISTRATION.md](docs/INITIAL_CONTENT_REGISTRATION.md).
 
 ## Principles
 
@@ -21,10 +21,20 @@ The project is in the source-audit and initial implementation-scaffold stage. Th
 - Mod loader: NeoForge
 - Mod ID: `beargrylls`
 - Project name: BearGrylls Reforged
+- Java: 21
 
 ## Development status
 
-- Initial NeoForge 1.21.1 project files have been committed, including a minimal mod entry point, four placeholder item registrations, a creative tab, English/Simplified Chinese names, and the typed consumption-profile model.
-- The project has **not** been compiled or launch-tested yet. The Gradle wrapper files are not included yet.
-- No playable build is available.
-- The original consumption-property table and interaction rules remain incomplete and must be extracted from the legacy JAR before gameplay implementation.
+- The initial NeoForge project scaffold is in place, including the mod entry point, four placeholder item registrations, a creative tab, English/Simplified Chinese names, and the typed consumption-profile model.
+- The configurable Eat key is registered with R as its default binding.
+- A client-tick input sampler tracks held ticks and resets transient state when the local player changes or the selected hotbar slot changes.
+- JUnit 5 tests cover consecutive held ticks, hotbar-slot changes, key release, and explicit state reset.
+- GitHub Actions CI completed successfully for commit `f481bc28fe0b56c183639420ee3d66f1236b2437` using Java 21 and Gradle 9.2.1. The build and test tasks completed successfully.
+- The current input lifecycle is still provisional: the original trigger threshold, exact release semantics, packet timing, and server-side behavior have not yet been fully verified.
+- The original consumption-property table remains incomplete. No unverified values have been filled in.
+- Original textures have not yet been migrated. Their pixel data must remain unchanged when migration begins.
+- The project has not yet been launch-tested in a Minecraft client or dedicated server. No playable release is available.
+
+## Validation
+
+The automated CI build checks Java compilation and runs the JUnit test task. A successful CI run does not establish in-game compatibility or prove behavioral parity with the original 1.6.2 mod.
