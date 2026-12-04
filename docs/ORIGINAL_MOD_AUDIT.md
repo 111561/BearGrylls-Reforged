@@ -170,3 +170,23 @@ The reimplementation will use modern registries and event-driven APIs rather tha
 - No silent removal of documented behavior.
 - Keep legacy behavior, modern implementation details, and newly introduced improvements clearly separated.
 - Treat the original JAR as a reference artifact; write a clean implementation rather than copying legacy binaries or presenting decompiled output as original source.
+
+
+### Legacy 1.6.2 mapping-source discovery
+
+A public MCP source archive was located. Its index lists two separate MCP packages for Minecraft 1.6.2, **MCP 8.04** and **MCP 8.05**, alongside adjacent-version packages. This is useful provenance, but the archive index alone does not establish which package matches the exact Forge/MCP environment used to compile BearGrylls 2.5.0.
+
+Reference:
+- [MCP source archive index](https://github.com/WonderlandCentral/mcp-sources)
+- [MCP 8.04 package entry](https://github.com/WonderlandCentral/mcp-sources/blob/main/mcp804-1.6.2.zip)
+- [MCP 8.05 package entry](https://github.com/WonderlandCentral/mcp-sources/blob/main/mcp805-1.6.2.zip)
+
+Mapping procedure (not yet completed):
+
+1. Establish the exact 1.6.2 MCP package compatible with the original Forge build context; do not choose 8.04 or 8.05 merely because both target 1.6.2.
+2. Resolve the obfuscated class nh to its MCP class name using the package's class map.
+3. Resolve every referenced static field (s, j, g, t, d, l, m, f, k, e, o, c, r, i, q, u, n) against that same package's field map.
+4. Confirm the member type and the instance field H from the corresponding deobfuscated class definition.
+5. Record each mapping with the MCP package version and evidence location before changing any modern effect identifier.
+
+The mapping archive's existence does not itself prove any particular potion/effect identity. The effect table therefore remains intentionally unresolved; no ConsumptionProfiles entries have been populated from guesses.
