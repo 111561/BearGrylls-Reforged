@@ -51,6 +51,47 @@ class ConsumptionSessionControllerTest {
     }
 
     @Test
+    void nextCycleSnapshotsTheDecrementedStackCount() {
+        ConsumptionSessionController controller = new ConsumptionSessionController();
+        Object stack = new Object();
+        controller.setKeyHeld(true, 0, stack, 2, true);
+
+        for (int tick = 0; tick < ConsumptionSessionState.LEGACY_COMPLETION_TICKS; tick++) {
+            controller.tick(0, stack, 2, true);
+        }
+
+        // Simulate the server consuming one item after COMPLETED is returned.
+        assertFalse(controller.isActive());
+        assertEquals(ConsumptionSessionState.TickResult.WAITING,
+                controller.tick(0, stack, 1, true));
+        assertTrue(controller.isActive());
+        assertEquals(0, controller.elapsedTicks());
+    }
+
+    @Test
+    void heldKeyWaitsForANewStackAfterThePreviousStackIsConsumed() {
+        ConsumptionSessionController controller = new ConsumptionSessionController();
+        Object lastItem = new Object();
+        controller.setKeyHeld(true, 0, lastItem, 1, true);
+
+        for (int tick = 0; tick < ConsumptionSessionState.LEGACY_COMPLETION_TICKS; tick++) {
+            controller.tick(0, lastItem, 1, true);
+        }
+
+        // The last item is consumed; the selected slot is now empty.
+        assertEquals(ConsumptionSessionState.TickResult.INACTIVE,
+                controller.tick(0, null, 0, false));
+        assertTrue(controller.isKeyHeld());
+        assertFalse(controller.isActive());
+
+        Object replacement = new Object();
+        assertEquals(ConsumptionSessionState.TickResult.WAITING,
+                controller.tick(0, replacement, 1, true));
+        assertTrue(controller.isActive());
+        assertEquals(0, controller.elapsedTicks());
+    }
+
+    @Test
     void releaseCancelsAndPreventsFurtherCycles() {
         ConsumptionSessionController controller = new ConsumptionSessionController();
         Object stack = new Object();
